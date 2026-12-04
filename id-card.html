@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Digital ID | Spring Spree '27</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="digital-id-page">
+
+    <div class="smoke smoke-red"></div>
+    <div class="smoke smoke-blue"></div>
+
+    <header class="site-header">
+        <div class="brand">
+            <h1>SPRING SPREE '27</h1>
+            <p>NIT WARANGAL</p>
+        </div>
+        <button class="menu-toggle" id="menuToggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="navigation" id="navigation">
+        <a href="index.html">HOME</a>
+        <a href="index.html#about">ABOUT US</a>
+        <a href="digital-id.html">DIGITAL ID CARD</a>
+        <a href="index.html#events">EVENT REGISTRATION</a>
+        <a href="index.html#sponsors">SPONSORS</a>
+        <a href="index.html#team">CORE TEAM</a>
+    </nav>
+    </header>
+
+    <main class="id-result-page">
+
+        <h2>YOUR SPRING SPREE ID</h2>
+        <p class="id-result-subtitle">Welcome to Spring Spree '27</p>
+
+        <div class="generated-id" id="generatedId">
+
+            <div class="id-card-header">
+                <img src="assets/spring-spree-logo.jpeg"
+                     alt="Spring Spree Logo">
+        
+                <div>
+                    <h2>SPRING SPREE '27</h2>
+                    <p>NIT WARANGAL</p>
+                </div>
+            </div>
+        
+            <div class="id-card-body">
+                <img id="previewPhoto" src="" alt="Student Photograph">
+        
+                <div class="id-card-details">
+                    <h3 id="previewName"></h3>
+                    <p><strong>ROLL NO:</strong> <span id="previewRoll"></span></p>
+                    <p><strong>EMAIL:</strong> <span id="previewEmail"></span></p>
+                </div>
+            </div>
+        
+            <div class="id-card-footer">
+                OFFICIAL PARTICIPANT ID · SPRING SPREE 2027
+            </div>
+        
+        </div>
+
+        <button type="button" id="downloadId">
+            DOWNLOAD MY ID CARD
+        </button>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="js/script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Digital ID Card | Spring Spree '27</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="digital-id-page">
+
+    <!-- Background smoke -->
+    <div class="smoke smoke-red"></div>
+    <div class="smoke smoke-blue"></div>
+
+    <div class="neon-edge neon-edge-left"></div>
+    <div class="neon-edge neon-edge-right"></div>
+
+    <!-- Header -->
+    
+<header class="site-header">
+
+    <div class="brand">
+        <h1>SPRING SPREE '27</h1>
+        <p>NIT WARANGAL</p>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="navigation" id="navigation">
+        <a href="index.html">HOME</a>
+        <a href="index.html#about">ABOUT US</a>
+        <a href="digital-id.html">DIGITAL ID CARD</a>
+        <a href="index.html#events">EVENT REGISTRATION</a>
+        <a href="index.html#sponsors">SPONSORS</a>
+        <a href="index.html#team">CORE TEAM</a>
+    </nav>
+
+</header>
+
+
+    <!-- Digital ID Card Section -->
+    <main>
+
+        <section class="digital-id">
+
+
+            <div class="id-registration">
+
+                <h3>Get Your Digital ID Card</h3>
+
+                <p>Register yourself and get your personalised Spring Spree ID.</p>
+
+                <form id="idRegistrationForm">
+
+                    <div class="form-group">
+                        <label for="studentName">Full Name</label>
+                        <input type="text" id="studentName"
+                               placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rollNumber">Roll Number</label>
+                        <input type="text" id="rollNumber"
+                               placeholder="Enter your roll number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentEmail">Email Address</label>
+                        <input type="email" id="studentEmail"
+       placeholder="Enter your NITW student email"
+       pattern="[A-Za-z0-9]+@student\.nitw\.ac\.in"
+       title="Please enter your official NIT Warangal student email address"
+       required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentPhoto">Upload Your Photograph</label>
+                        <input type="file" id="studentPhoto"
+                               accept="image/*">
+                    </div>
+
+                    <button type="submit">GENERATE MY ID CARD</button>
+
+                </form>
+
+                <!-- GENERATED DIGITAL ID CARD -->
+<div class="generated-id" id="generatedId" hidden>
+
+    <div class="id-card-header">
+        <img src="assets/spring-spree-logo.jpeg"
+             alt="Spring Spree Logo">
+
+        <div>
+            <h2>SPRING SPREE '27</h2>
+            <p>NIT WARANGAL</p>
+        </div>
+    </div>
+
+    <div class="id-card-body">
+        <img id="previewPhoto" src="" alt="Student Photograph">
+
+        <div class="id-card-details">
+            <h3 id="previewName"></h3>
+            <p><strong>ROLL NO:</strong> <span id="previewRoll"></span></p>
+            <p><strong>EMAIL:</strong> <span id="previewEmail"></span></p>
+        </div>
+    </div>
+
+    <div class="id-card-footer">
+        OFFICIAL PARTICIPANT ID · SPRING SPREE 2027
+    </div>
+
+    <button type="button" id="downloadId">
+        DOWNLOAD MY ID CARD
+    </button>
+
+</div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
