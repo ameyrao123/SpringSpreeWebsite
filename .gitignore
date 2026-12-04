@@ -8,3 +8,7 @@ dist/
 *.log
 test-results/
 playwright-report/
+.test-mongodb/
+.local-mongo/
+server-credentials/
+*-service-account*.json

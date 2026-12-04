@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
+import sharp from 'sharp';
 
 async function api(t, { enabled = true, repository } = {}) {
   const rows = new Map();
@@ -17,12 +18,14 @@ async function api(t, { enabled = true, repository } = {}) {
   const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });
   t.after(() => new Promise(resolve => server.close(resolve)));
   const url = `http://127.0.0.1:${server.address().port}`;
-  return { request: (path, options) => fetch(`${url}/api${path}`, options) };
+  const csrfResponse = await fetch(`${url}/api/auth/csrf`); const cookie = csrfResponse.headers.get('set-cookie').split(';')[0];
+  const token = (await csrfResponse.json()).token;
+  return { request: (path, options = {}) => fetch(`${url}/api${path}`, { ...options, headers: { origin: 'http://127.0.0.1:5173', cookie, 'x-csrf-token': token, ...options.headers } }) };
 }
 function registration(email = 'student@student.nitw.ac.in', roll = '22abc001') {
   const body = new FormData(); body.set('name', 'Test Student'); body.set('email', email); body.set('rollNumber', roll); return body;
 }
-const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=', 'base64');
+const png = await sharp({ create: { width: 1, height: 1, channels: 3, background: '#fff' } }).png().toBuffer();
 
 test('prototype API is gated off by default; health and unknown API are separate', async t => {
   const { request } = await api(t, { enabled: false });
@@ -67,8 +70,9 @@ test('photo bytes are private to the creating session', async t => {
   assert.equal((await request(path)).status, 401);
   const cookie = response.headers.get('set-cookie').split(';')[0];
   const photo = await request(path, { headers: { cookie } });
-  assert.equal(photo.status, 200); assert.match(photo.headers.get('content-type'), /image\/png/);
-  assert.deepEqual(Buffer.from(await photo.arrayBuffer()), png);
+  assert.equal(photo.status, 200); assert.match(photo.headers.get('content-type'), /image\/jpeg/);
+  const metadata = await sharp(Buffer.from(await photo.arrayBuffer())).metadata();
+  assert.equal(metadata.format, 'jpeg'); assert.equal(metadata.width, 1);
   assert.equal((await request(path, { headers: { cookie: `springSpreePreview=${'f'.repeat(64)}` } })).status, 404);
 });
 test('rejects spoofed image contents and oversized uploads', async t => {

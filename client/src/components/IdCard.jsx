@@ -1,10 +1,10 @@
 import { forwardRef, useState } from 'react';
 
-const IdCard = forwardRef(function IdCard({ student, photoUrl }, ref) {
+const IdCard = forwardRef(function IdCard({ student, photoUrl, verified = false }, ref) {
   const [photoFailed, setPhotoFailed] = useState(false);
   return <div className="generated-id" id="generatedId" ref={ref}>
     <div className="id-card-header">
-      <img src="/assets/spring-spree-logo.jpeg" alt="Spring Spree Logo" />
+      <img src="/assets/spring-spree-logo-256.webp" alt="Spring Spree Logo" />
       <div><h2>SPRING SPREE '27</h2><p>NIT WARANGAL</p></div>
     </div>
     <div className="id-card-body">
@@ -16,7 +16,7 @@ const IdCard = forwardRef(function IdCard({ student, photoUrl }, ref) {
         <p><strong>EMAIL:</strong> <span id="previewEmail">{student.email}</span></p>
       </div>
     </div>
-    <div className="id-card-footer">OFFICIAL PARTICIPANT ID · SPRING SPREE 2027</div>
+    <div className="id-card-footer">{verified ? 'STUDENT PROFILE CARD' : 'UNVERIFIED PREVIEW'} · NOT PROOF OF REGISTRATION OR ATTENDANCE</div>
   </div>;
 });
 export default IdCard;

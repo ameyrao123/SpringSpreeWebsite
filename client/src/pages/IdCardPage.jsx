@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import IdCard from '../components/IdCard.jsx';
 import { readStudent, studentPhotoUrl } from '../services/students.js';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 export default function IdCardPage() {
-  const [student] = useState(readStudent);
+  const [preview] = useState(readStudent);
+  const { user, config, loading } = useAuth();
+  const verified = Boolean(user);
+  const student = user ? { ...user.profile, roll: user.profile.rollNumber } : config?.prototypeEnabled ? preview : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const card = useRef(null);
-  useEffect(() => { if (!student) window.location.replace('/digital-id.html'); }, [student]);
-  if (!student) return <main className="id-result-page"><p>No registration details found. Returning to registration…</p><a href="/digital-id.html">Register for your ID</a></main>;
+  useEffect(() => { if (!loading && !student) window.location.replace('/digital-id.html'); }, [Boolean(student), loading]);
+  if (!student || loading) return <main id="main-content" className="id-result-page"><p>Loading your profile…</p><a href="/digital-id.html">Open your profile</a></main>;
   async function download() {
     setBusy(true); setError('');
     try {
@@ -24,8 +28,8 @@ export default function IdCardPage() {
     } catch { setError('Unable to download your ID card. Please try again.'); }
     finally { setBusy(false); }
   }
-  return <main className="id-result-page"><h2>YOUR SPRING SPREE ID</h2><p className="id-result-subtitle">Welcome to Spring Spree '27</p>
-    <IdCard student={student} photoUrl={studentPhotoUrl(student)} ref={card} />
+  return <main id="main-content" className="id-result-page"><h2>YOUR SPRING SPREE ID</h2><p className="id-result-subtitle">{verified ? 'Student profile summary' : 'Unverified local preview'} · Not proof of registration or attendance</p>
+    <IdCard student={student} verified={verified} photoUrl={verified ? student.hasPhoto ? '/api/profile/photo' : null : studentPhotoUrl(student)} ref={card} />
     {error && <p className="form-message" role="alert">{error}</p>}
     <button type="button" id="downloadId" disabled={busy} onClick={download}>{busy ? 'PREPARING DOWNLOAD…' : 'DOWNLOAD MY ID CARD'}</button>
   </main>;

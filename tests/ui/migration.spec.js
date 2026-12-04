@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { defaultContent, draftEvents } from '../../server/src/content/defaults.js';
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/config', route => route.fulfill({ json: { prototypeEnabled: true, authConfigured: false, databaseReady: false, studentDomains: ['student.nitw.ac.in'] } }));
+  await page.route('**/api/content', route => route.fulfill({ json: { content: defaultContent } }));
+  await page.route('**/api/events', route => route.fulfill({ json: { events: draftEvents.map(event => ({ ...event, availability: 'closed' })), draft: true } }));
+  await page.route('**/api/auth/csrf', route => route.fulfill({ json: { token: 'mock-csrf' } }));
+});
 
 const student = { id: '000000000000000000000001', name: 'Test Student', rollNumber: '22ABC001', email: 'test@student.nitw.ac.in', hasPhoto: false };
 async function fill(page) {

@@ -13,5 +13,6 @@
     "test": "npm run test --workspace server",
     "test:ui": "playwright test"
   },
-  "devDependencies": { "@playwright/test": "^1.58.0" }
+  "devDependencies": { "@playwright/test": "^1.58.0" },
+  "overrides": { "@grpc/grpc-js": "^1.14.7" }
 }

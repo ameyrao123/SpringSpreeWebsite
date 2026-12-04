@@ -1,16 +1,14 @@
+import { api } from './api.js';
 export const STUDENT_STORAGE_KEY = 'springSpreeStudent';
 
 export async function registerStudent(formData) {
-  let response;
+  let result;
   try {
-    response = await fetch('/api/students/register', {
-      method: 'POST', body: formData, credentials: 'same-origin', signal: AbortSignal.timeout(15000),
-    });
-  } catch {
-    throw new Error('Unable to connect to the server. Please try again.');
+    result = await api('/students/register', { method: 'POST', body: formData });
+  } catch (failure) {
+    if (failure.message.includes('Unable to reach')) throw new Error('Unable to connect to the server. Please try again.');
+    throw failure;
   }
-  const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(result?.message || 'Registration failed. Please try again.');
   const student = result?.student;
   if (!student || !['id', 'name', 'rollNumber', 'email'].every(key => typeof student[key] === 'string' && student[key])) {
     throw new Error('The server returned incomplete registration details. Please try again.');

@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { fileTypeFromBuffer } from 'file-type';
+import sharp from 'sharp';
 
 export const tokenHash = token => createHash('sha256').update(token).digest('hex');
 const invalid = message => Object.assign(new Error(message), { status: 400 });
@@ -18,7 +19,11 @@ export function studentControllers(repository, emailDomains) {
       if (req.file) {
         const detected = await fileTypeFromBuffer(req.file.buffer).catch(() => null);
         if (!detected || !['image/jpeg', 'image/png', 'image/webp'].includes(detected.mime)) throw invalid('Please upload a JPEG, PNG or WebP photograph.');
-        photo = { data: req.file.buffer, contentType: detected.mime };
+        try {
+          const image = sharp(req.file.buffer, { limitInputPixels: 16000000, animated: false }); const info = await image.metadata();
+          if (info.width > 4096 || info.height > 4096 || info.pages > 1) throw new Error();
+          photo = { data: await image.rotate().resize(512, 640, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer(), contentType: 'image/jpeg' };
+        } catch { throw invalid('Please use a valid still photo up to 4096 pixels per side.'); }
       }
       const token = randomBytes(32).toString('hex');
       const student = await repository.create({ ...cleaned, photo, previewTokenHash: tokenHash(token), previewExpiresAt: new Date(Date.now() + 86400000) });

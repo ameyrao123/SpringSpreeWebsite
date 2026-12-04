@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react';
 import { registerStudent, STUDENT_STORAGE_KEY } from '../services/students.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+import Profile from './Profile.jsx';
+import Login from './Login.jsx';
 
 export default function DigitalId() {
+  const { config, user, loading } = useAuth();
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -25,8 +29,11 @@ export default function DigitalId() {
     } catch (failure) { setError(failure.message); }
     finally { submitting.current = false; setBusy(false); }
   }
-  return <main><section className="digital-id"><div className="id-registration">
-    <h3>Get Your Digital ID Card</h3><p>Register yourself and get your personalised Spring Spree ID.</p>
+  if (loading) return <main id="main-content" className="page"><p role="status">Checking sign-in…</p></main>;
+  if (user) return <Profile />;
+  if (!config?.prototypeEnabled) return <Login />;
+  return <main id="main-content"><section className="digital-id"><div className="id-registration">
+    <h3>Get Your Digital ID Card</h3><p>Local prototype · unverified preview only. This does not create an authenticated profile or register you for any event.</p>
     <form id="idRegistrationForm" onSubmit={submit} aria-busy={busy}>
       <div className="form-group"><label htmlFor="studentName">Full Name</label><input name="name" type="text" id="studentName" placeholder="Enter your full name" autoComplete="name" maxLength={120} required /></div>
       <div className="form-group"><label htmlFor="rollNumber">Roll Number</label><input name="rollNumber" type="text" id="rollNumber" placeholder="Enter your roll number" maxLength={40} required /></div>

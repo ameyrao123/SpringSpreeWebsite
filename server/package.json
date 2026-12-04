@@ -2,9 +2,23 @@
   "name": "@spring-spree/server",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "node --watch src/index.js", "start": "node src/index.js", "test": "node --test" },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
   "dependencies": {
-    "dotenv": "^17.2.0", "express": "^5.2.0", "express-rate-limit": "^8.2.0",
-    "helmet": "^8.1.0", "mongoose": "^9.0.0", "multer": "^2.0.2", "file-type": "^21.3.0"
+    "dotenv": "^17.2.0",
+    "express": "^5.2.0",
+    "express-rate-limit": "^8.2.0",
+    "file-type": "^21.3.0",
+    "firebase-admin": "^14.5.1",
+    "helmet": "^8.1.0",
+    "mongoose": "^9.0.0",
+    "multer": "^2.0.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.0.0"
   }
 }

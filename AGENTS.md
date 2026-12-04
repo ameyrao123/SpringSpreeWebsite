@@ -5,7 +5,8 @@
 - Build the official Spring Spree '27 cultural festival website for NIT Warangal.
 - Treat PROJECT_PLAN.md as the requirements source. Read PROGRESS.md for the current audit, implementation checklist, known issues and next task.
 - The repository now uses npm workspaces: `client/` (React/Vite) and `server/` (Express/Mongoose). The original static prototype was migrated at the user's request. Preserve its branding, navigation, digital ID registration, preview and PNG download behaviour.
-- The new backend supports an explicitly enabled local-only ID prototype. It is not verified Google authentication or event registration. Do not enable unauthenticated registration in production.
+- Firebase Authentication supplies Google identity and Firebase Admin verifies recent ID tokens/server sessions. MongoDB is the sole application database. Profiles, events, teams, registrations and admin management are implemented. Keep legacy prototype records separate; never attach them to a verified identity using email text alone.
+- Everyone can browse public pages. The user approved the exact `student.nitw.ac.in` domain for student functionality; backend identity/domain verification is mandatory. No production authentication bypass is allowed.
 
 ## Working process
 
@@ -38,7 +39,10 @@
 
 ## Validation
 
-- Run checks appropriate to the change and report limitations. `npm test` runs backend HTTP tests with an injected test repository; these do not verify real MongoDB behaviour. `npm run build` builds the client. `npm run test:ui` runs Chromium migration checks; install its browser with `npx playwright install chromium` if necessary.
+- Run checks appropriate to the change and report limitations. `npm test` runs legacy HTTP tests plus a real isolated temporary MongoDB replica-set integration suite; Firebase verification is explicitly mocked. It must never use the user's .env database. `npm run build` builds the client; `npm run test:ui` tests browser flows with mocked APIs. Install Chromium or use PLAYWRIGHT_CHANNEL=msedge. Do not equate these checks with live Firebase/Atlas/hosting acceptance.
 - Keep the npm lockfile current. A clean checkout uses `npm ci`. Do not add another package manager or a separate lockfile per workspace.
 - For UI changes, verify navigation, mobile layouts, keyboard use, reduced motion and failure states. For identity/registration changes, verify unauthorised access, domain rejection, duplicates, deadlines and concurrent capacity enforcement.
+- Keep registration/consent writes in one replica-set transaction. Enforce participation uniqueness at the database level and capacity with a conditional event update. Capacity counts students for individual events and teams for team events; pending teams reserve nothing. Never parallelise operations inside one transaction.
+- Keep CSRF/Origin checks on every mutation and login, server-only Firebase UID admin grants, safe CSV exports and private-photo ownership. Preserve event history through archiving and revision checks.
+- SETUP_INTEGRATIONS.md is the guide for external accounts. Never request secret values in chat; record implemented/tested/configuration-required states separately. Do not push, deploy, purchase services or run destructive database migrations without explicit approval.
 - Never describe the digital ID or PNG flow as end-to-end working until the actual backend and browser behaviour have been exercised.

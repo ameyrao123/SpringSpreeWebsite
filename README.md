@@ -1,87 +1,71 @@
 # Spring Spree '27
 
-MERN-style npm workspace repository for the NIT Warangal cultural festival website. This migration preserves the original dark/red/navy design, rotating logo and smoke effects, hamburger menu, digital ID form, student preview and downloadable PNG.
+React/Vite + Express/Mongoose festival website for NIT Warangal. Everyone can browse public events, past shows, sponsors, About/team and Contact/FAQ. Student features require a verified Google identity at the approved exact `student.nitw.ac.in` domain.
 
-The larger website requirements are in [PROJECT_PLAN.md](PROJECT_PLAN.md). Implementation status and limitations are tracked in [PROGRESS.md](PROGRESS.md).
+## Run locally
+
+Node.js 22.12+ and npm are required; verification used Node 24. In PowerShell:
+
+```powershell
+cd C:\Users\merug\SpringSpreeWebsite
+npm.cmd ci
+if (!(Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
+if (!(Test-Path client/.env)) { Copy-Item client/.env.example client/.env }
+npm.cmd run dev
+```
+
+Open **http://127.0.0.1:5173**. Ctrl+C stops the app. `npm.cmd` avoids PowerShell's blocked `npm.ps1` wrapper. Individual commands are `npm.cmd run dev:client` and `npm.cmd run dev:server`.
+
+Without external services, public pages show labelled draft examples and empty states; student features show configuration-required messages. Compare existing `.env` files with the updated examples; they are not overwritten automatically.
+
+**Enable student functionality using [SETUP_INTEGRATIONS.md](SETUP_INTEGRATIONS.md)**. It covers Firebase Google sign-in, browser settings, private Admin credentials, MongoDB Atlas/local replica set, administrator UID and acceptance checks. Never share credentials in chat or put them in React configuration.
+
+## Implemented features
+
+- Home with existing animated branding, introduction, featured events, shows, sponsors, announcements and student CTA. Countdown requires an explicitly confirmed date.
+- Event search/category/status filters, detailed rules/eligibility/venue/schedule/deadline and registration type.
+- Past/announced/draft pro-show/talk-show archive, sponsor tiers, About/team, Contact/FAQ and configurable social links.
+- Firebase Google login exchanged for bounded server cookies; backend identity/domain verification, CSRF/Origin checks, explicit administrator UIDs, logout and revoked/expired-session handling.
+- Persistent student profile completion/editing/recovery: name, unique roll number, verified email, phone, department, year and optional private photo.
+- Individual registrations and consent-based teams with existing eligible accounts, validated extra fields, deadlines, optional capacity, persistent confirmations and retry protection.
+- Student dashboard with invitations, registrations, schedules, rules and venues. Admin dashboard with event create/edit/archive, registration controls, search/filter, CSV exports, statistics and public-content/image management.
+- Backend-authorised Wrapped and 1080 x 1920 PNG pages; four events per image preserve readability for many events. Long names, empty collections, six selected sponsor logos and failed-image fallback are supported.
+- Existing profile-card PNG export and legacy `.html` URLs. Authenticated cards ignore legacy storage. All cards distinguish profiles/previews from registration or attendance.
+
+Real artists, past shows, sponsors, contacts, team and dates have not been invented. Add approved content using `/admin`; the archive capability is implemented but real archive entries are awaiting content.
 
 ## Structure
 
 ```text
-client/
-  public/assets/          Original logo and smoke textures
-  src/
-    components/           Shared header and ID card
-    pages/                Home, digital ID form and ID preview
-    services/             Student API and session-preview storage
-    styles/               Original stylesheet with migration additions
-  index.html
-  vite.config.js          Local same-origin API proxy
-server/
-  src/
-    config.js             Environment configuration
-    app.js                Express application and built-client serving
-    index.js              Startup, database connection and shutdown
-    models/               MongoDB student schema and unique indexes
-    repositories/         Mongoose persistence operations
-    controllers/          ID registration and private photo responses
-    routes/               API routing, prototype gate and upload limits
-  test/                   HTTP tests with an injected repository
-scripts/dev.mjs           Cross-platform client/server dev launcher
-tests/ui/                 Browser migration checks
+client/public/assets/          Original assets and optimised logo variants
+client/src/auth/               Firebase browser sign-in and session context
+client/src/components/         Header, footer, cards and loading/page states
+client/src/pages/              Public pages, profile, dashboards, Wrapped, legacy ID
+client/src/services/           Same-origin API, CSRF and PNG rendering
+client/src/styles/             Preserved original CSS plus festival UI
+server/src/middleware/         Firebase authorization, CSRF, shared rate limiting
+server/src/models/             Profiles, events, registrations, unique participation
+server/src/services/           Transactions, content, event editing, readiness
+server/src/routes/             Public, auth, profile and protected admin APIs
+server/test/                   HTTP and real temporary MongoDB integration tests
+tests/ui/                      Browser tests with mocked identity/API responses
+scripts/dev.mjs                Combined development launcher
+docs/                          Historical migration documentation
 ```
 
-## Local development
+## Configuration and security
 
-Use Node.js 22.12+ (Node 24 recommended) and npm. In PowerShell use `npm.cmd`/`npx.cmd` if execution policy blocks their `.ps1` wrappers.
+Browser/build settings in `client/.env` are public: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`. `API_PROXY_TARGET` configures only the local proxy. Private settings belong in `server/.env`: `MONGODB_URI`, `FIREBASE_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS`, `CSRF_SECRET`, `ADMIN_FIREBASE_UIDS` and server origin/domain/proxy policy. Requests use relative `/api` URLs through a same-origin proxy/server.
 
-```powershell
-npm.cmd ci
-Copy-Item server/.env.example server/.env
-Copy-Item client/.env.example client/.env
-npm.cmd run dev
-```
+- Verified accounts live in `verified_accounts`, separate from unverified prototype `students`. UID/email are unique; incomplete profiles use a partial unique roll-number index. No email-based legacy linking occurs.
+- Sessions are HttpOnly, SameSite=Lax, five days, Secure with `__Host-` names in production, checked for revocation. Recent Google authentication and signed CSRF/Origin checks protect login. Every mutation is CSRF-protected. Production cannot enable the prototype or Firebase emulator.
+- Admin permissions come only from the server UID allowlist. Protected profiles/photos, teams, dashboards, Wrapped and exports enforce server identity/ownership.
+- Replica-set transactions atomically commit confirmation, unique event/student participation and capacity updates, using a conditional event write and database time. Request keys and hashes support retry/lost-response recovery. Pending teams reserve no places; capacity counts students for individual events and teams for team events.
+- Revision-checked event edits cannot reduce capacity below confirmations or alter registration schema after history exists. Archive events instead of deleting history.
+- Photos and admin assets have byte/pixel bounds, are decoded/resized/re-encoded and stripped of metadata. Ready instances use shared MongoDB rate-limit buckets. Set proxy hops precisely and block direct Express access behind a proxy.
+- CSV exports require admin authorization, quote values, neutralise spreadsheet formulas and stream a cursor. No personal-data/token logging, payments, Firestore application database or extra manager roles are introduced.
 
-Open **http://127.0.0.1:5173**. The Express server listens on **http://127.0.0.1:8080**. Both bind to loopback. Keep the hostname consistent; browser session storage and cookies are origin-dependent. Stop both processes with Ctrl+C.
-
-Without MongoDB, public pages and the ID form still load. ID submission gives an unavailable message because the local prototype API is disabled by default. To run just the client use `npm.cmd run dev:client`; to run just the API use `npm.cmd run dev:server`.
-
-### Exercise the local ID prototype
-
-1. Start a local MongoDB service or configure a development MongoDB connection in `server/.env`.
-2. Set `ALLOW_DEV_ID_REGISTRATION=true` in that file. Use synthetic student details only: this form does not verify ownership of an email account.
-3. Restart the API. It connects to MongoDB and initialises unique email/roll-number indexes before accepting ID registrations.
-4. Open `/digital-id.html`, enter a name, roll number and eligible email, and optionally a JPEG/PNG/WebP photograph of at most 2 MB.
-5. Submit to reach `/id-card.html` and download `Spring-Spree-27-ID.png`.
-
-The prototype policy defaults to `student.nitw.ac.in` to match the old form. `STUDENT_EMAIL_DOMAINS` supports a comma-separated list; confirm the official domain policy before implementing production authentication. Domain matching does **not** verify identity.
-
-MongoDB persists IDs across restarts. A duplicate email or roll number returns 409 and never overwrites an existing record. Session storage contains the preview fields using the original `springSpreeStudent` key; the backend gives the creating browser an HttpOnly preview cookie valid for 24 hours. Photos are accessible only with that cookie and the matching student ID. Missing/expired photos use a placeholder. Clearing cookies or registering another student invalidates access to the earlier photo from that browser. Login-based recovery is future work.
-
-This is a local prototype, not an authenticated student profile, admission credential, attendance record or event registration. The card retains the original footer wording for visual continuity. Production ID issuance must use verified identity before it can be relied on as official evidence.
-
-## Configuration
-
-| Location / variable | Purpose |
-| --- | --- |
-| server/.env: `PORT` | API port, default 8080. |
-| server/.env: `MONGODB_URI` | MongoDB connection; never commit credentials. |
-| server/.env: `ALLOW_DEV_ID_REGISTRATION` | Explicit local prototype opt-in; always ignored when NODE_ENV=production. |
-| server/.env: `STUDENT_EMAIL_DOMAINS` | Exact allowed email domains for prototype validation. |
-| client/.env: `API_PROXY_TARGET` | Dev-only API upstream; defaults to http://127.0.0.1:8080. |
-
-All browser requests use relative `/api` URLs. There are no credentials in frontend configuration. Development uses the Vite proxy; production serves the built client through Express on the same origin. If hosting the client separately, configure a reverse proxy for `/api` and SPA fallback; do not expose private photos as static files. No access to the official festival domain is assumed.
-
-## API contract
-
-The original frontend's request/response shape is retained, with an optional `hasPhoto` response field. The prior server was not included in this repository; compatibility with a separately hosted backend must be verified independently.
-
-| Method / path | Behaviour |
-| --- | --- |
-| GET /api/health | Process health, JSON `{ "status": "ok" }`; not a database-readiness probe. |
-| POST /api/students/register | Multipart fields `name`, `rollNumber`, `email`; optional `photo` file. 201 returns `{ "student": { "id", "name", "rollNumber", "email", "hasPhoto" } }` and preview cookie. |
-| GET /api/students/:id/photo | Binary image for the owning preview session; 401 without a cookie, 404 for unavailable photo or nonmatching/expired session. |
-
-Failures return `{ "message": "..." }`. Validation/upload errors return 400, duplicate records 409, throttling 429, disabled prototype 503 and unexpected failures 500. MongoDB stores bounded photos alongside the student document for this small prototype; reconsider storage if photo usage grows. File signatures are checked; this is not a complete media sanitisation pipeline.
+The Firebase npm umbrella includes unused Firestore packages transitively; this application does not use Firestore. A root gRPC override selects a patched release because that upstream unused client dependency pins an old minor. Retain the lockfile and verify dependency changes with clean install/build/tests.
 
 ## Checks
 
@@ -92,11 +76,13 @@ npx.cmd playwright install chromium
 npm.cmd run test:ui
 ```
 
-Backend tests exercise real HTTP/multipart handling using an injected test repository, including duplicates, domain validation, upload limits, private photos and the production gate. They do not verify MongoDB availability or database race behaviour. UI tests mock the registration API to verify preserved pages, old URLs, form failures/retry, storage, PNG download, mobile layout and reduced motion.
+Alternatively use installed Edge: set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` before `npm.cmd run test:ui`.
 
-To use an installed Edge browser instead of downloading Chromium, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` before `npm.cmd run test:ui`.
+Backend tests start an isolated **real MongoDB replica set** in `spring_spree_test` using mongodb-memory-server; the first run can download a binary to ignored `.test-mongodb/`. Tests do not use/reset your `.env` database. They verify indexes, concurrency, capacity, duplicates, overlapping teams, rollback, consent, deadlines, profile recovery/uniqueness and access control. Firebase verification is explicitly injected/mocked in tests, with no runtime bypass.
 
-## Build and serve
+Browser tests mock APIs while exercising guest/student/admin flows, mobile layouts, errors, expiry, legacy PNG and Wrapped dimensions. These tests do not verify live Firebase/Atlas credentials. See [PROGRESS.md](PROGRESS.md) for exact results and remaining acceptance work.
+
+## Production serving
 
 ```powershell
 npm.cmd run build
@@ -104,10 +90,6 @@ $env:NODE_ENV = 'production'
 npm.cmd start
 ```
 
-Express serves `client/dist` and the old `/index.html`, `/digital-id.html` and `/id-card.html` bookmarks, as well as `/digital-id` and `/id-card`. This production command serves public pages; ID endpoints remain disabled until production authentication is implemented. Put Express behind a same-origin HTTPS reverse proxy when deploying. This task does not configure or publish hosting.
+Configure HTTPS `APP_ORIGIN`, strong shared CSRF secret, production database and private Firebase credentials first. Express serves `client/dist` and app routes. `/api/health` reports process health; `/api/ready` returns 200 only when database/transaction/index readiness is established. Database failures leave student APIs unavailable; public draft fallback remains available. Deployment requires proper TLS/proxy settings, secret handling, backups, monitoring and real-account acceptance testing. Nothing is published or pushed automatically.
 
-## Migration notes
-
-The old HTML and imperative JavaScript are replaced by React pages/components and a student service. The old stylesheet and all three brand assets are relocated without a visual redesign; the original assets remain byte-identical. html2canvas is now a pinned npm dependency loaded only on download, replacing the external CDN script. The hidden duplicate card markup is consolidated into one ID component. Missing About/events/sponsors/team sections remain pending; their existing menu links are retained.
-
-Google authentication, complete student profiles, event registrations, dashboards and Wrapped are separate phases. See PROGRESS.md before choosing the next task. Nothing is pushed automatically.
+Requirements: [PROJECT_PLAN.md](PROJECT_PLAN.md). Instructions: [AGENTS.md](AGENTS.md). Setup: [SETUP_INTEGRATIONS.md](SETUP_INTEGRATIONS.md). History: [docs/MIGRATION_HISTORY.md](docs/MIGRATION_HISTORY.md).
