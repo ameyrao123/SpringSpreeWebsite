@@ -104,7 +104,6 @@ body {
     transform: translateY(-9px) rotate(-45deg);
 }
 
-
 /* =========================================
    4. NAVIGATION DROPDOWN
 ========================================= */
@@ -805,3 +804,37 @@ body {
 .menu-toggle.active span:nth-child(3) {
     transform: translateY(-9px) rotate(-45deg);
 }
+
+/* Migration additions: preserve the original palette and layout. */
+.form-message {
+    margin: 12px 0;
+    color: #ffc7d2;
+    line-height: 1.5;
+}
+
+.form-group small { color: #b8b8ca; line-height: 1.4; }
+button:disabled { opacity: 0.65; cursor: wait; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffc7d2; outline-offset: 5px; }
+.photo-placeholder {
+    width: 105px;
+    height: 125px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid #263d72;
+    border-radius: 8px;
+    color: #b8b8ca;
+    font-size: 12px;
+}
+.id-card-body > img { flex-shrink: 0; }
+
+@media (max-width: 600px) {
+    .site-header, .digital-id-page .site-header { padding-right: 64px; padding-left: 12px; }
+    .brand h1, .digital-id-page .brand h1 { font-size: clamp(18px, 4.8vw, 28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+

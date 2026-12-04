@@ -1,0 +1,17 @@
+{
+  "name": "spring-spree-27",
+  "private": true,
+  "type": "module",
+  "workspaces": ["client", "server"],
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:client": "npm run dev --workspace client",
+    "dev:server": "npm run dev --workspace server",
+    "build": "npm run build --workspace client",
+    "start": "npm run start --workspace server",
+    "test": "npm run test --workspace server",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": { "@playwright/test": "^1.58.0" }
+}

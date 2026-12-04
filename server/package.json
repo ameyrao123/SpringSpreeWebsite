@@ -1,0 +1,10 @@
+{
+  "name": "@spring-spree/server",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node --watch src/index.js", "start": "node src/index.js", "test": "node --test" },
+  "dependencies": {
+    "dotenv": "^17.2.0", "express": "^5.2.0", "express-rate-limit": "^8.2.0",
+    "helmet": "^8.1.0", "mongoose": "^9.0.0", "multer": "^2.0.2", "file-type": "^21.3.0"
+  }
+}
