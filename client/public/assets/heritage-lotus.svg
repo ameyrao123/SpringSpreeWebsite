@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Original lotus linework; intentionally open, with no opaque background. -->
+  <path d="M100 105C71 78 77 44 100 13c23 31 29 65 0 92Z"/>
+  <path d="M100 105C61 104 36 78 33 42c37 3 64 26 67 63Zm0 0c39-1 64-27 67-63-37 3-64 26-67 63Z"/>
+  <path d="M100 105C56 121 23 102 9 78c36-9 71-1 91 27Zm0 0c44 16 77-3 91-27-36-9-71-1-91 27Z"/>
+  <path d="M78 77C59 62 53 41 59 24c17 9 29 21 33 34m16 0c4-13 16-25 33-34 6 17 0 38-19 53"/>
+  <path d="M100 24v80M88 52c-3 20 1 36 12 52m12-52c3 20-1 36-12 52M42 51c25 14 45 32 57 53m59-53c-25 14-45 32-57 53M21 83c31 0 57 9 78 22m80-22c-31 0-57 9-78 22"/>
+  <path d="M45 118c18 4 36 4 55-2 19 6 37 6 55 2m-81 8h52"/>
+</svg>

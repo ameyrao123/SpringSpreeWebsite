@@ -1,0 +1,7 @@
+Tool: built-in image_gen, edit mode, transparent_background=true.
+Input: user-supplied domed pavilion artwork with foliage, flowers and peacock.
+
+Edit the attached image (the ornate domed Indian pavilion gateway with flowering vines, banana foliage and a peacock). Remove the entire beige paper background and all colored paint and all solid fills. Convert the actual supplied composition into elegant precise monochromatic thin outline art. Preserve the recognizable dome, finial, ornamental scalloped arch opening, two columns, base, flowers climbing the left side, banana leaves at upper right and lower left, and peacock perched on foliage at right. Single uniform dark antique bronze ink #786044 only, clean delicate continuous contours, simplified interior engraving details, transparent interiors and transparent background including the open central doorway. NO white/beige backing, NO colored petals or feathers, NO shading, NO watercolor, NO filled silhouette. A transparent-background line drawing suitable for an understated Indian cultural festival website section background. Keep entire pavilion visible with small transparent margins. Output a portrait PNG with real alpha transparency. This is a conversion of the attached artwork, not a new subject.
+
+Outputs: client/public/assets/heritage-pavilion-outline.png (source), client/public/assets/heritage-pavilion-outline.webp (960px lossless web asset).
+CSS uses the WebP alpha as a mask, tinting every visible line with the existing --gold token at low opacity.

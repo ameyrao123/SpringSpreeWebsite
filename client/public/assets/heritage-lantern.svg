@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 220" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Original suspended festival lantern, static decorative linework. -->
+  <path d="M50 0v43m-6 6 6-6 6 6m-18 8 12-8 12 8M30 67l8-10h24l8 10H30Zm0 0L15 100l15 46h40l15-46-15-33"/>
+  <path d="M30 67c5 25 5 55 0 79m40-79c-5 25-5 55 0 79M40 67c-6 25-6 55 0 79m20-79c6 25 6 55 0 79M15 100h70M50 67v79"/>
+  <path d="m30 146 8 10h24l8-10m-32 10v7h24v-7m-12 7v38m-12-38v23m24-23v23m-27 3 3-3 3 3m18 0 3-3 3 3m-18 15 3-3 3 3"/>
+  <path d="m23 80 27 9 27-9m-55 43 28-10 28 10M38 174h24"/>
+  <circle cx="50" cy="211" r="2"/>
+</svg>

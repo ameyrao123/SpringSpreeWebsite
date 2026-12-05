@@ -1,0 +1,12 @@
+Mode: built-in image_gen edit, transparent_background=true.
+Input: user's gold-on-olive peacock textile reference.
+
+Initial prompt:
+Edit the latest attached reference image: the gold-on-olive textile covered with peacocks and leafy branches. Extract ONE complete elegant peacock, specifically the large bird near the upper middle facing right, with its curved upright neck, small crowned head, body, feet and long drooping eye-patterned tail fully visible. Preserve the original delicate etched vintage textile line-art style and recognizable bird shape. Remove the entire olive fabric background and ALL other birds, branches, leaves and surrounding patterns. Isolated single peacock only, entire bird uncropped, on genuine alpha transparency. Render in one uniform antique bronze ink #786044 with fine feather outlines, minimal hatchwork and no heavy solid fills, no colored plumage, no shadows or backing. Transparent spaces between tail feathers. Portrait composition, generous 5% transparent margin. This will be a quiet decorative silhouette/line-art background motif on a cultural festival website, so keep the outer contour crisp and the tail detailed.
+
+Refinement prompt:
+Correct this peacock cutout. Keep the exact bird pose, full long eye-patterned tail, feet and crown. Remove ALL the blurred brown halo, glow, drop shadow, soft backdrop, white fill and all solid body fill. The whole canvas outside the bird's fine contours MUST have alpha zero. The insides of the outlined bird and spaces between feather strokes must also be transparent. Output ONLY clean thin dark bronze #786044 engraved contour lines on true transparency. NO diffuse effects of any kind. No shadow, no blur, no gradients, no background color. Feather eye outlines should remain recognizable. This is line-art, not a filled silhouette. Keep complete bird within canvas.
+
+Saved final source: client/public/assets/heritage-peacock.png
+Web asset: client/public/assets/heritage-peacock.webp (900px tall, lossless, alpha retained).
+Rendering: CSS alpha masks use the existing --gold token in two static placements; the Pro-shows placement is mirrored. All existing decorative assets and masks are preserved.
